@@ -769,6 +769,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#revision-3-as-built-8-dec-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revision 3, as built (8 Dec 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#revision-2-23-nov-2026" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1107,6 +1118,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#revision-3-as-built-8-dec-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revision 3, as built (8 Dec 2026)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#revision-2-23-nov-2026" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1297,8 +1319,16 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)<
 <strong>Figure 1:</strong> Driver Nano 3 subsystem schematic (click to enlarge, or open the PDF below for full resolution).</p>
 <h2 id="resources">Resources</h2>
 <ul>
-<li>The updated schematic (revision 2, 23 Nov 2026) as a high-resolution PDF is available <a href="../Subsystem-Schematic-KG.pdf"><em>here</em></a>.</li>
+<li>The updated schematic (revision 3, 8 Dec 2026) as a high-resolution PDF is available <a href="../Subsystem-Schematic-KG.pdf"><em>here</em></a>.</li>
 <li>The KiCad project files (schematic, PCB, custom symbol and footprint libraries) are on the <a href="../../06-PCB-Design/PCB-Design/">PCB Design</a> page, so there is one up-to-date copy.</li>
+</ul>
+<h2 id="revision-3-as-built-8-dec-2026">Revision 3, as built (8 Dec 2026)</h2>
+<p>The schematic and PCB now match the assembled board. The edits are:</p>
+<ul>
+<li><strong>F1 fuse clips.</strong> The fuse clips used on the board have one pin each, but the clip footprint has two holes per clip, and only one hole of each pair was routed. On the built board a jumper wire connects the routed hole to the hole the clip pin ended up in. On the PCB, both holes of each clip are now joined in top copper (the J1-side pair on VIN_JACK, the D1-side pair on VIN_FUSED), so a clip pin works in either hole. The netlist did not change.</li>
+<li><strong>R18 = 1 kΩ in parallel with 4.7 kΩ (about 825 Ω)</strong> instead of 820 Ω, which was not in TECH 162 stock. With R17 = 220 Ω the LM317 output is 1.25 × (1 + 825 / 220) ≈ 5.9 V, and 5.9 V was measured at TP13. Both resistors share the R18 footprint.</li>
+<li><strong>U5 stays DNP.</strong> The off-board GY-291 (ADXL345) wiring is now written on the schematic: SDA = RC0 (J6-11), SCL = RC1 (J6-10), 3V3 = J6-12, GND = J6-13, INT1 = RB2 (J5-2).</li>
+<li><strong>Checks after the edit:</strong> ERC 0 errors and 1 warning (the expected BISEN / PWR_FLAG warning); PCB DRC 0 violations, 0 unconnected items, 0 schematic-parity issues.</li>
 </ul>
 <h2 id="revision-2-23-nov-2026">Revision 2 (23 Nov 2026)</h2>
 <p>The BOM was redone to match the team's arm sketch (see <a href="../../03-BOM/BOM/#revision-2-changes-2026-11-23">BOM, revision 2</a>). No nets or footprints changed, so the PCB routing, DRC result and JLCDFM check still stand. The schematic edits are:</p>
@@ -1650,10 +1680,10 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)<
 </tr>
 <tr>
 <td>R18</td>
-<td>820R 1/4W</td>
+<td>825R (1k ∥ 4.7k) 1/4W, rev 3</td>
 <td>Stackpole</td>
-<td>CF14JT820R</td>
-<td>1</td>
+<td>CF14JT1K00 + CF14JT4K70</td>
+<td>2</td>
 </tr>
 <tr>
 <td>SW1</td>
