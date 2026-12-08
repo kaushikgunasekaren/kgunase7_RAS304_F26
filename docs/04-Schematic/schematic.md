@@ -29,8 +29,17 @@ This schematic is my individual subsystem board, drawn in KiCad 10. It follows m
 
 ## Resources
 
-* The updated schematic (revision 2, 23 Nov 2026) as a high-resolution PDF is available [*here*](Subsystem-Schematic-KG.pdf).
+* The updated schematic (revision 3, 8 Dec 2026) as a high-resolution PDF is available [*here*](Subsystem-Schematic-KG.pdf).
 * The KiCad project files (schematic, PCB, custom symbol and footprint libraries) are on the [PCB Design](../06-PCB-Design/PCB-Design.md) page, so there is one up-to-date copy.
+
+## Revision 3, as built (8 Dec 2026)
+
+The schematic and PCB now match the assembled board. The edits are:
+
+* **F1 fuse clips.** The fuse clips used on the board have one pin each, but the clip footprint has two holes per clip, and only one hole of each pair was routed. On the built board a jumper wire connects the routed hole to the hole the clip pin ended up in. On the PCB, both holes of each clip are now joined in top copper (the J1-side pair on VIN_JACK, the D1-side pair on VIN_FUSED), so a clip pin works in either hole. The netlist did not change.
+* **R18 = 1 kΩ in parallel with 4.7 kΩ (about 825 Ω)** instead of 820 Ω, which was not in TECH 162 stock. With R17 = 220 Ω the LM317 output is 1.25 × (1 + 825 / 220) ≈ 5.9 V, and 5.9 V was measured at TP13. Both resistors share the R18 footprint.
+* **U5 stays DNP.** The off-board GY-291 (ADXL345) wiring is now written on the schematic: SDA = RC0 (J6-11), SCL = RC1 (J6-10), 3V3 = J6-12, GND = J6-13, INT1 = RB2 (J5-2).
+* **Checks after the edit:** ERC 0 errors and 1 warning (the expected BISEN / PWR_FLAG warning); PCB DRC 0 violations, 0 unconnected items, 0 schematic-parity issues.
 
 ## Revision 2 (23 Nov 2026)
 
@@ -127,7 +136,7 @@ Every component has a manufacturer part number (also in the `MPN` field of each 
 | R11 | 47k 1/4W | Stackpole | CF14JT47K0 | 1 |
 | R12 | 4.7k 1/4W | Stackpole | CF14JT4K70 | 1 |
 | R17 | 220R 1/4W | Stackpole | CF14JT220R | 1 |
-| R18 | 820R 1/4W | Stackpole | CF14JT820R | 1 |
+| R18 | 825R (1k ∥ 4.7k) 1/4W, rev 3 | Stackpole | CF14JT1K00 + CF14JT4K70 | 2 |
 | SW1 | 1825910-6 | TE Connectivity | 1825910-6 | 1 |
 | U1 | PIC18F57Q43 Curiosity Nano | Microchip | DM164150 (on 2x Sullins PPTC281LFBN-RC) | 1 |
 | U2 | L7805CV | STMicroelectronics | L7805CV | 1 |

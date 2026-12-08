@@ -34,6 +34,8 @@ This is the PCB layout of my [schematic](../04-Schematic/schematic.md), drawn in
 
 **Revision 2 (23 Nov 2026).** After the BOM was redone for the team's arm sketch, U5 (ADXL343) is marked DNP and the IMU is an off-board ADXL345 module on the arm link, wired to J6 and J5 (see the [BOM](../03-BOM/BOM.md#revision-2-changes-2026-11-23)). The motor (J4) and pot (J7) changes use the same headers. No copper changed, so the Gerbers, DRC result and JLCDFM check below still apply; DRC was re-run after the edit and is still clean. The project ZIP below has the revision 2 files.
 
+**Revision 3, as built (8 Dec 2026).** The fuse clips used on the board have one pin each, and on the revision 2 board only one hole of each clip's pair was routed, so F1 needed a jumper wire. Two short top-copper tracks now join both holes of each clip (VIN_JACK on the J1 side, VIN_FUSED on the D1 side), so a clip pin works in either hole. R18 is fitted as 1 kΩ in parallel with 4.7 kΩ (about 825 Ω; 5.9 V measured at TP13) in the same footprint. U5 stays DNP. After the edit the zones were refilled and DRC is still 0 violations, 0 unconnected items and 0 schematic-parity issues. The layout images, 3D view, project ZIP and Gerber ZIP on this page are the revision 3 files; the JLCDFM result below is for the revision 2 Gerbers.
+
 ## Resources
 
 * PDF of the front and back layout: [*here*](PCB-Layout-Front-Back-KG.pdf).
