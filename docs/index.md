@@ -41,5 +41,7 @@ My board, **Driver Nano 3**, is the spoke on hub connector 3. In the team's arm 
 | [BOM](03-BOM/BOM.md) | Every part on the board with part numbers, reference designators, order quantities and vendors, plus local datasheets |
 | [Schematics](04-Schematic/schematic.md) | The full KiCad schematic (image, PDF and project ZIP) and how it meets user needs |
 | [Power Budget](05-Power-Budget/Power-Budget.md) | Current on each rail, regulator heat, and what the budget changed in the design |
+| [PCB Design](06-PCB-Design/PCB-Design.md) | The KiCad board layout (images, PDF, Gerbers and ECAD zip), as built |
+| [Microcontroller Code](07-Microcontroller-Code/Microcontroller-Code.md) | The packaged MPLAB X project and the subsystem verification build |
 
 Team report: [https://ras304-fall26-102.github.io/](https://ras304-fall26-102.github.io/)
