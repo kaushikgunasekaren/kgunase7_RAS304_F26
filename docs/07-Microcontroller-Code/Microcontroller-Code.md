@@ -28,12 +28,12 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)
 
 ## System verification build (current)
 
-For team System Verification, the main Nano (Preston) sends a target for my joint, my board moves the N20 to it using pot P-3 as feedback, and my board sends IMU data back to the main Nano.
+For team System Verification, the main Nano (Preston) sends a joint angle for my joint, my board moves the N20 to it using pot P-3 as feedback, and my board sends IMU data back to the main Nano.
 
 ```mermaid
 flowchart LR
-    A["Main Nano<br/>(Preston)"] -- "J2-1: 1 raw byte, 0-255<br/>9600 8N1" --> B["Driver Nano 3<br/>UART1 RX (RC7)"]
-    B --> C["Map byte to<br/>target angle"]
+    A["Main Nano<br/>(Preston)"] -- "J2-1: 1 byte = angle in degrees<br/>9600 8N1" --> B["Driver Nano 3<br/>UART1 RX (RC7)"]
+    B --> C["Clamp angle to<br/>joint range"]
     C --> D["P control with ramp<br/>pot P-3 feedback (RA1)"]
     D --> E["L298N (IN1 = RD2, IN2 = RD3)<br/>N20 motor"]
     D -- "pot fault (stall with DRV8833)" --> F["Stop motor"]
@@ -45,11 +45,14 @@ flowchart LR
 
 ### Main Nano → Driver Nano 3 (J2-1)
 
-One raw byte per update, no framing, which matches the main Nano's `UART_Write((uint8_t)value)` code. The byte is the main Nano's potentiometer reading scaled to 0&ndash;255 (for example `ADC >> 4`), and my board maps it linearly onto the joint's usable range:
+The format and baud rate are the ones in the main Nano's code. It sends one raw byte per joint with `UARTn_Write((uint8_t)angle)`, with no framing, once each time a new set of angles is entered. The byte is the joint angle the main Nano gets from the IR remote (joint mode) or from its inverse kinematics (world-frame mode), in whole degrees (0&ndash;255). My board clamps it to the joint's usable range (5° inside each end) and moves there.
 
-target = (min angle + 5°) + byte × (usable span) / 255
+* Only the newest byte is used when several arrive together, and the board holds the last target until a new byte arrives.
+* A negative angle on the main Nano does not survive the `(uint8_t)` cast, so it arrives as a large value and is clamped to the top of the range.
+* The main Nano's code writes joint 1 to UART1, joint 2 to UART2 and joint 3 to UART3. Which UART drives connector 3 (my ribbon) is set in its MCC pin configuration and still has to be confirmed.
+* The baud rate is not in the main Nano's C code; it is set in its MCC UART configuration, where the default is 9600. My board uses 9600 8N1 (`UART_BAUD`).
 
-Only the newest byte is used when several arrive together. The board holds the last target until a new byte arrives, because the main Nano sends a value only when its input changes. Setting `RAW_IS_DEGREES` to 1 makes the byte an angle in whole degrees instead.
+Setting `RAW_IS_DEGREES` to 0 maps the byte 0&ndash;255 linearly across the usable range instead.
 
 ### Driver Nano 3 → Main Nano (J2-2)
 
@@ -87,7 +90,7 @@ A stall also clears itself when a new byte arrives at least 2 s after the stall.
 | `BENCH_TEST` | 0 | Full firmware |
 | `UART_BAUD` | 9600 | Must match the main Nano |
 | `RX_RAW_BYTE` | 1 | Raw byte protocol above (0 = the ASCII commands below) |
-| `RAW_IS_DEGREES` | 0 | Byte spans the usable range |
+| `RAW_IS_DEGREES` | 1 | Byte = joint angle in whole degrees (main Nano format) |
 | `COMM_TIMEOUT_MS` | 0 | Hold the last target; no comm-loss stop |
 | `EXT_DRIVER_ON_J5` | 1 | External L298N instead of U3 (0 = on-board DRV8833 once U3 is replaced) |
 | `BENCH_GPIO_ONLY` | 1 | Plain on/off drive, no PWM |
@@ -111,9 +114,9 @@ The firmware wakes the MPU-6050, sets a 200 Hz sample rate with its ~94 Hz low-p
 
 1. Program the board from MPLAB X. Watch the `imu_ok` field of the `I,...` lines in a terminal: it should read 1 within half a second.
 2. Calibrate pot P-3: build with `RX_RAW_BYTE` = 0, send `C` from a terminal (9600 8N1) at both ends of travel, and copy the raw readings into `POS_ADC_MIN` and `POS_ADC_MAX`. Then set `RX_RAW_BYTE` back to 1.
-3. Send single bytes (for example 0x00, 0x80, 0xFF) from a USB-serial adapter: the joint moves to the start, middle and end of its range, with the red LED on while it drives forward and the yellow LED while it reverses. If it runs away from the target, set `MOTOR_DIR_INVERT` to 1.
+3. Send single bytes from a USB-serial adapter (for example 0x0A, 0x5A, 0xB4 for 10°, 90° and 180°): the joint moves to each angle, with the red LED on while it drives forward and the yellow LED while it reverses. If it runs away from the target, set `MOTOR_DIR_INVERT` to 1.
 4. Check the `I,...` lines in the terminal: with the board lying flat, `az` reads about 1000 mg.
-5. Connect the ribbon cable to the main Nano and repeat with Preston's potentiometer.
+5. Connect the ribbon cable to the main Nano and enter joint angles on its IR remote (★, three angles with OK after each).
 
 ### ASCII commands (`RX_RAW_BYTE` = 0, bench and calibration)
 
