@@ -23,10 +23,73 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)
 * **Motor-2:** N20 6 V gearmotor driven by the DRV8833 (AIN1 = RC2, AIN2 = RD0 on PWM1, nSLEEP = RD1, nFAULT = RB1).
 * **Position:** rotary pot P-3 read on RA1 (ADC). Motor current (0.33 Ω sense resistor, MCP601 gain 11) is read on RA0 (ADC).
 * **IMU:** ADXL345 (GY-291) over I²C on RC0 = SDA and RC1 = SCL (address 0x53), with INT1 on RB2.
-* **Hub link:** UART1 (RX = RC7, TX = RC6, 115200 8N1) on the 8-pin team ribbon J2. Pin 8 of J2 is GND.
-* **Software modules:** TIME (Timer0 ms clock), UART/COMMS, MOTION (PWM, ADC and position control), SENSING (IMU) and the main loop.
+* **Hub link:** UART1 (RX = RC7 on J2-1, TX = RC6 on J2-2, **9600 8N1**) on the 8-pin team ribbon J2. Pin 8 of J2 is GND.
+* **Software modules:** TIME (Timer0 ms clock), UART/COMMS (interrupt-free receive ring and non-blocking transmit ring), MOTION (PWM, ADC and position control), SENSING (IMU) and the main loop.
 
-### UART commands (hub → board)
+## System verification build (current)
+
+For team System Verification, the main Nano (Preston) sends a target for my joint, my board moves the N20 to it using pot P-3 as feedback, and my board sends IMU data back to the main Nano.
+
+```mermaid
+flowchart LR
+    A["Main Nano<br/>(Preston)"] -- "J2-1: 1 raw byte, 0-255<br/>9600 8N1" --> B["Driver Nano 3<br/>UART1 RX (RC7)"]
+    B --> C["Map byte to<br/>target angle"]
+    C --> D["P control with ramp<br/>pot P-3 feedback (RA1)"]
+    D --> E["Motor driver<br/>N20 motor"]
+    D -- "stall / pot fault" --> F["Stop motor<br/>RD3 LED on"]
+    G["ADXL345 IMU<br/>I2C, 200 Hz"] --> H["Jerk and acceleration"]
+    H -- "J2-2: I,ax,ay,az,jerk,ok<br/>20 Hz" --> A
+```
+
+*Figure: Driver Nano 3 data flow in the system verification build.*
+
+### Main Nano → Driver Nano 3 (J2-1)
+
+One raw byte per update, no framing, which matches the main Nano's `UART_Write((uint8_t)value)` code. The byte is the main Nano's potentiometer reading scaled to 0&ndash;255 (for example `ADC >> 4`), and my board maps it linearly onto the joint's usable range:
+
+target = (min angle + 5°) + byte × (usable span) / 255
+
+Only the newest byte is used when several arrive together. The board holds the last target until a new byte arrives, because the main Nano sends a value only when its input changes. Setting `RAW_IS_DEGREES` to 1 makes the byte an angle in whole degrees instead.
+
+### Driver Nano 3 → Main Nano (J2-2)
+
+One ASCII line every 50 ms (20 Hz):
+
+```
+I,<ax_mg>,<ay_mg>,<az_mg>,<peak_jerk_mgps>,<imu_ok>\n
+```
+
+| Field | Unit | Meaning |
+|---|---|---|
+| `ax`, `ay`, `az` | mg (1 mg = 9.81 mm/s²) | Latest ADXL345 sample, full resolution (3.9 mg/LSB) |
+| `peak_jerk` | mg/s | Largest \|Δa\|/Δt since the previous line |
+| `imu_ok` | 0 / 1 | 0 if the IMU did not answer on I²C (it is retried every 500 ms) |
+
+Example: `I,12,-35,1004,2340,1`. A line is about 28 characters, so 20 Hz uses about 60 % of the 9600 baud link. Lines go through a transmit buffer, so sending never delays the 2 ms motor loop.
+
+### Indicators and debug button
+
+| Indicator | Meaning |
+|---|---|
+| Red LED (RD2) | Flashes on every byte received from the main Nano |
+| Yellow LED (RD3) steady | Motor fault latched (stall, driver fault or pot out of range) |
+| Yellow LED (RD3) slow blink | IMU not detected |
+| SW1 (RD5) | Clears a latched motor fault |
+
+A stall also clears itself when a new byte arrives at least 2 s after the stall.
+
+### Build settings
+
+| Flag | Value | Meaning |
+|---|---|---|
+| `BENCH_TEST` | 0 | Full firmware |
+| `UART_BAUD` | 9600 | Must match the main Nano |
+| `RX_RAW_BYTE` | 1 | Raw byte protocol above (0 = the ASCII commands below) |
+| `RAW_IS_DEGREES` | 0 | Byte spans the usable range |
+| `COMM_TIMEOUT_MS` | 0 | Hold the last target; no comm-loss stop |
+| `EXT_DRIVER_ON_J5` | 0 / 1 | 0 = on-board DRV8833 (U3); 1 = L298N on J5 with PWM on RA3/RA4 while U3 is out of service |
+
+### ASCII commands (`RX_RAW_BYTE` = 0, bench and calibration)
 
 | Command | Action |
 |---|---|
@@ -36,15 +99,15 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)
 | `Q` | Send a status line now |
 | `C` | Calibration dump: raw position ADC, raw current ADC, current offset |
 
-The board answers each command with `OK` or `ERR,<reason>` and sends a status line
-`D,<angle_x10>,<target_x10>,<state>,<motor_mA>,<peak_jerk>,<impulse>,<peak_mg>,<imu_ok>` on a fixed period.
-If no valid command arrives within the comm-loss timeout (1 s by default), the driver is put to sleep until the next `M` command.
+In this mode the board answers each command with `OK` or `ERR,<reason>` and sends a status line
+`D,<angle_x10>,<target_x10>,<state>,<motor_mA>,<peak_jerk>,<impulse>,<peak_mg>,<imu_ok>` every 50 ms.
+The `C` command is used to calibrate pot P-3: its raw readings at both ends of travel go into `POS_ADC_MIN` and `POS_ADC_MAX`.
 
-## Verification build (bidirectional motor test)
+## Subsystem verification build (bidirectional motor test)
 
 The test set for my subsystem is the **bidirectional motor**: run one direction, run the opposite direction, and change direction when a pin changes state (pushbutton SW1).
 
-The DRV8833 (U3) on my board failed during bring-up. Its internal VINT (pin 14) and charge-pump (VCP, pin 11) rails were dead, even though VM, nSLEEP and GND were correct. Until a new DRV8833PWPR is fitted, the motor test uses an L298N module as a bench stand-in. The packaged project is set to that bench build:
+The DRV8833 (U3) on my board failed during bring-up. Its internal VINT (pin 14) and charge-pump (VCP, pin 11) rails were dead, even though VM, nSLEEP and GND were correct. Until a new DRV8833PWPR is fitted, the motor test uses an L298N module as a bench stand-in. The subsystem verification used this bench build:
 
 | Flag | Value | Meaning |
 |---|---|---|
