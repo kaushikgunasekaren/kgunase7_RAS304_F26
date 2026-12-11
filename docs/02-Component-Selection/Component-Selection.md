@@ -4,7 +4,7 @@ title: Component Selection
 
 # Component Selection
 
-> **Update (23 Nov 2026):** this page shows the design as submitted. In [BOM revision 2](../03-BOM/BOM.md#revision-2-changes-2026-11-23) the motor became a lab Pololu #3067 / DORHEA N20 6 V gearmotor (no lead screw), the slide pot became a 10k rotary pot (P-3), and the IMU became an off-board ADXL345 module on I2C (U5 not fitted). The circuit and PCB are otherwise unchanged.
+> **Update (23 Nov 2026):** this page shows the design as submitted. In [BOM revision 2](../03-BOM/BOM.md#revision-2-changes-2026-11-23) the motor became a lab Pololu #3067 / DORHEA N20 6 V gearmotor (no lead screw), the slide pot became a 10k rotary pot (P-3), and the IMU became an off-board ADXL345 module on I2C (U5 not fitted). The circuit and PCB are otherwise unchanged. **Update (10 Dec 2026):** in [BOM revision 4](../03-BOM/BOM.md#revision-4-changes-2026-12-10) the IMU module became an MPU-6050 (GY-521) on the same I2C pins, and an L298N module on J5 stands in for the failed DRV8833 on the built board.
 
 
 **RAS 304 – Individual Datasheet (Kaushik) – Driver Nano 3: Linear Actuator B + IMU**

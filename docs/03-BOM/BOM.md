@@ -18,6 +18,8 @@ This is the bill of materials for my individual board, PCB-4 (Driver Nano 3: Mot
 
 This is more than one board's worth of parts. One finished board uses about $14.78 of purchased parts: $8.55 of DigiKey parts, one potentiometer from the 10-pack (about $0.73) and one ADXL345 module from the 2-pack ($5.50). The motor comes from lab stock.
 
+**Revision 4 (2026-12-10).** The IMU is now an **MPU-6050 (GY-521) module** that I bought myself, outside the class order, so the order total above does not change. It replaces the ADXL345 (GY-291) module on the same header pins. See [Revision 4 changes](#revision-4-changes-2026-12-10).
+
 **Revision 3 (2026-11-24).** The total order has to stay under $60. Using the class quantity rule exactly (above), the DigiKey order drops to $20.91: the DRV8833 goes to 2 and the diodes to 13, and the L7805CV comes from TECH 162 stock. The M3 heat-set inserts ($8.98) were removed: they are a general lab supply, not a part on the schematic, and come from the lab or a teammate. **New total: $52.18.** The ADXL345 (GY-291) is a breakout module, so the order email asks the professor to approve it, as the class page requires.
 
 **Revision 2 (2026-11-23).** The order was redone to match the team's arm sketch and the parts the team agreed on, and so that everything arrives within 2 days. See [Revision 2 changes](#revision-2-changes-2026-11-23) below. DRV8833, 1N5819, LM317TG and PJ-002A prices were rechecked on DigiKey on 2026-11-24 (the MCP601, 2.2 µF capacitor and 0.33 Ω resistor prices are from 2026-11-03), and Amazon prices are from 2026-11-24, when all three Amazon items showed Prime next-day delivery. Shipping and tax are not included.
@@ -89,6 +91,25 @@ The assignment lists fuses, IC sockets and headers as TECH 162 stock. If TECH 16
 Test points TP1–TP13 are bare copper pads on the PCB, so they cost nothing. JP1 and JP2 are 2-pin jumpers that let me disconnect the Nano's VBUS feed and the motor rail while I debug. Dupont jumper wire for the off-board IMU cable also comes from lab stock, and the M3 heat-set inserts for the 3D-printed links come from the lab or a teammate.
 
 **Not fitted:** U5 (ADXL343BCCZ) is marked DNP (do not populate) on the schematic and PCB. Its pads stay on the board, but it is not ordered (see below).
+
+## Revision 4 changes (2026-12-10)
+
+| Removed | Why | Replaced by |
+|:--|:--|:--|
+| Hailege ADXL345 (GY-291) module | Swapped for system verification | MPU-6050 (GY-521) 6-axis IMU module, bought separately; accelerometer used at ±8 g, 200 Hz |
+
+No nets or copper change: the GY-521 plugs into the same J6/J5 pins the GY-291 used. Keep the cable under about 20 cm.
+
+| GY-521 pin | PCB-4 header | Nano pin | Function |
+|:--|:--|:--|:--|
+| VCC | J6-12 | +3V3 | power (the module's own regulator runs fine from 3.3 V) |
+| GND | J6-13 | GND | ground |
+| SDA | J6-11 | RC0 | I2C SDA |
+| SCL | J6-10 | RC1 | I2C SCL |
+| INT (optional) | J5-2 | RB2 | data ready, latched; not needed by the default firmware |
+| AD0, XDA, XCL | not connected | | AD0 is pulled low on the module, so the address is 0x68 |
+
+The firmware bit-bangs I2C on RC0/RC1 (about 60 kHz) and relies on the module's own pull-up resistors, which go to the module's 3.3 V rail. [Revision 2](#revision-2-changes-2026-11-23) below shows the earlier GY-291 wiring.
 
 ## Revision 2 changes (2026-11-23)
 

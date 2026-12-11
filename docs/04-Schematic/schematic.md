@@ -20,7 +20,7 @@ This schematic is my individual subsystem board, drawn in KiCad 10. It follows m
 * **Controller:** the PIC18F57Q43 Curiosity Nano, drawn as a custom symbol with my initials (KG). It is fed from 5 V through jumper JP1 and Schottky diode D3, so the Nano's USB 5 V cannot back-feed the board's 5 V rail. There are 0.1 µF bypass capacitors on VBUS and VTG.
 * **Actuator with driver circuit:** a DRV8833, powered from the 6 V rail through JP2, drives the motor from AIN1/AIN2 (RC2, RD0 PWM), with nSLEEP (RD1) and nFAULT (RB1). The 0.33 Ω sense resistor sets the chopping current limit at about 0.61 A, which stays within the 1 A adapter even in a fault. D6–D9 clamp the motor's back-EMF to VM and GND. JP2 isolates the 6 V motor rail for debugging.
 * **Current-sense signal conditioning:** a 159 Hz RC low-pass and an MCP601 non-inverting amplifier with a gain of 11 turn the 0–0.2 V sense voltage into 0–2.2 V for the ADC (RA0). A 1.6 kHz anti-alias filter follows the amplifier.
-* **Sensor:** from revision 2 the IMU is an off-board ADXL345 (GY-291) module on the arm link, wired over I2C1 to the spare header J6 (RC0 SDA, RC1 SCL, +3V3, GND), with INT1 on J5-2 (RB2). The on-board ADXL343BCCZ footprint (U5, SPI1 on RC3/RC4/RC5, CS on RD4, INT1 on RB0) stays on the board but is marked DNP. The 10k rotary potentiometer P-3 (off-board, on J7) is filtered and read on RA1.
+* **Sensor:** from revision 4 the IMU is an off-board MPU-6050 (GY-521) module on the arm link (revision 2 used an ADXL345 GY-291 module on the same pins), wired over I2C to the spare header J6 (RC0 SDA, RC1 SCL, +3V3, GND), with its optional INT on J5-2 (RB2). The on-board ADXL343BCCZ footprint (U5, SPI1 on RC3/RC4/RC5, CS on RD4, INT1 on RB0) stays on the board but is marked DNP. The 10k rotary potentiometer P-3 (off-board, on J7) is filtered and read on RA1.
 * **Team interface:** a 2x4 IDC header with pin 1 = UART RX (RC7) from the hub, pin 2 = UART TX (RC6) to the hub, and pin 8 = GND (signal reference only). Pins 3–7 are broken out on J3. No power passes through the ribbon: every teammate's board has its own supply, and the ribbon carries only the UART link.
 * **Debug and expansion:** two debug LEDs (RD2, RD3), a hardware-debounced push button (RD5), 13 bare PCB test pads, and two 13-pin spare GPIO headers that bring out every unused Nano I/O pin.
 
@@ -29,8 +29,14 @@ This schematic is my individual subsystem board, drawn in KiCad 10. It follows m
 
 ## Resources
 
-* The updated schematic (revision 3, 8 Dec 2026) as a high-resolution PDF is available [*here*](Subsystem-Schematic-KG.pdf).
+* The updated schematic (revision 4, 10 Dec 2026) as a high-resolution PDF is available [*here*](Subsystem-Schematic-KG.pdf).
 * The KiCad project files (schematic, PCB, custom symbol and footprint libraries) are on the [PCB Design](../06-PCB-Design/PCB-Design.md) page, so there is one up-to-date copy.
+
+## Revision 4 (10 Dec 2026)
+
+* **IMU module changed to the MPU-6050 (GY-521).** Only the two IMU text notes on the schematic changed: SDA = RC0 (J6-11), SCL = RC1 (J6-10), VCC = 3V3 (J6-12), GND = J6-13, INT = RB2 (J5-2, optional); AD0, XDA and XCL are left open (I2C address 0x68). No nets, parts or footprints changed, so the PCB is unchanged.
+* **Motor driver on the built board.** The DRV8833 (U3) failed during bring-up (its internal VINT and charge-pump rails were dead). Until a new one is fitted, an L298N module on header J5 (IN1 = RA3 on J5-3, IN2 = RA4 on J5-4) drives the motor. The schematic still shows U3, because a replacement part goes in the same place.
+* **Checks after the edit:** ERC 0 errors and 1 warning (the same BISEN / PWR_FLAG warning as before).
 
 ## Revision 3, as built (8 Dec 2026)
 
@@ -68,7 +74,7 @@ The team's users are robotics hobbyists and students who want a leg they can wir
 * **Stall and fault protection (Req. 6.1).** The 0.33 Ω sense resistor makes the DRV8833 chop the current at about 0.61 A. The MCP601 amplifies the 0–0.2 V sense voltage to 0–2.2 V so the PIC can see a stall clearly on RA0 and stop the motor before it overheats. nFAULT (RB1) reports driver over-current or over-temperature, and D6–D9 clamp back-EMF from the motor.
 * **Supply protection (Req. 6.3).** A removable 1 A fuse protects against shorts, the 1N5819 protects against a reversed adapter, and both regulators have internal current limits and thermal shutdown.
 * **Safe state when the controller is not running (Req. 6.4).** nSLEEP has a 10k pull-down, so the motor driver is off while the PIC is in reset or being programmed. The ADXL343 chip select has a pull-up, so if U5 is ever fitted it stays idle. Firmware can drop nSLEEP if hub commands stop arriving.
-* **Motion sensing for the team (jerk / impulse).** The ADXL345 module on the arm link is read over I2C1 (RC0/RC1), with its optional data-ready interrupt on RB2, so the PIC reads each new sample as soon as it is ready and computes jerk and impulse to send back to the hub over UART (RC6).
+* **Motion sensing for the team (jerk / impulse).** The MPU-6050 (GY-521) module on the arm link is read over I2C (RC0/RC1) at 200 samples per second, with an optional data-ready interrupt on RB2. The PIC computes jerk from each new sample and sends acceleration and jerk back to the hub over UART (RC6).
 * **Standard interfaces (Req. 2.2).** UART to the hub over the class-standard 2x4 ribbon header, and I2C to the off-board accelerometer module.
 * **Repairable and modifiable (Req. 4.3, 4.4, 5.2).** The motor (J4), pot (J7) and IMU module (J6) plug into headers, the fuse sits in clips, nearly every part is through-hole, and every unused Nano pin is broken out on J5 and J6. JP1 and JP2 let a user isolate the Nano or the motor rail while debugging, and the test pads, debug LEDs and button make bring-up easier.
 
@@ -106,7 +112,7 @@ All custom symbols are in `RAS304_KG.kicad_sym` and carry my initials (KG) in th
 
 ## Part numbers
 
-Every component has a manufacturer part number (also in the `MPN` field of each symbol and in `BOM.csv` inside the ZIP). Off-board parts connect through headers: the N20 motor (lab Pololu #3067 or DORHEA N20 6 V) on J4, the rotary pot P-3 (Comimark WH148 B10K) on J7, and the ADXL345 module (Hailege GY-291) on J6/J5.
+Every component has a manufacturer part number (also in the `MPN` field of each symbol and in `BOM.csv` inside the ZIP). Off-board parts connect through headers: the N20 motor (lab Pololu #3067 or DORHEA N20 6 V) on J4, the rotary pot P-3 (Comimark WH148 B10K) on J7, and the IMU module on J6/J5 (MPU-6050 GY-521 from revision 4; Hailege ADXL345 GY-291 in revision 2).
 
 | Reference | Value | Manufacturer | Part number | Qty |
 |---|---|---|---|---|
