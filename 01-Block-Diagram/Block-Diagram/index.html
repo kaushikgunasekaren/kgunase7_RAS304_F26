@@ -1308,7 +1308,7 @@
   <h1>Individual Block Diagram</h1>
 
 <blockquote>
-<p><strong>Update (23 Nov 2026):</strong> this page shows the design as submitted. In <a href="../../03-BOM/BOM/#revision-2-changes-2026-11-23">BOM revision 2</a> the motor became a lab Pololu #3067 / DORHEA N20 6 V gearmotor (no lead screw), the slide pot became a 10k rotary pot (P-3), and the IMU became an off-board ADXL345 module on I2C (U5 not fitted). The circuit and PCB are otherwise unchanged.</p>
+<p><strong>Update (23 Nov 2026):</strong> this page shows the design as submitted. In <a href="../../03-BOM/BOM/#revision-2-changes-2026-11-23">BOM revision 2</a> the motor became a lab Pololu #3067 / DORHEA N20 6 V gearmotor (no lead screw), the slide pot became a 10k rotary pot (P-3), and the IMU became an off-board ADXL345 module on I2C (U5 not fitted). The circuit and PCB are otherwise unchanged. <strong>Update (10 Dec 2026):</strong> in <a href="../../03-BOM/BOM/#revision-4-changes-2026-12-10">BOM revision 4</a> the IMU module became an MPU-6050 (GY-521) on the same I2C pins, and an L298N module on J5 stands in for the failed DRV8833 on the built board.</p>
 </blockquote>
 <h2 id="overview">Overview</h2>
 <p>This page shows the electrical architecture of my subsystem for Team 102's Modular Spider Leg. In the team's hub-and-spoke layout, my board is the spoke on <strong>hub connector 3</strong>. It drives the leg's small <strong>linear actuator</strong> (the actuator) and measures leg motion with an <strong>accelerometer</strong> for jerk and impulse sensing (the sensor). Commands come from Preston's hub board over the ribbon cable.</p>
