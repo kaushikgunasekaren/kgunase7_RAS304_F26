@@ -36,7 +36,7 @@ This is the PCB layout of my [schematic](../04-Schematic/schematic.md), drawn in
 
 **Revision 3, as built (8 Dec 2026).** The fuse clips used on the board have one pin each, and on the revision 2 board only one hole of each clip's pair was routed, so F1 needed a jumper wire. Two short top-copper tracks now join both holes of each clip (VIN_JACK on the J1 side, VIN_FUSED on the D1 side), so a clip pin works in either hole. R18 is fitted as 1 kΩ in parallel with 4.7 kΩ (about 825 Ω; 5.9 V measured at TP13) in the same footprint. U5 stays DNP. After the edit the zones were refilled and DRC is still 0 violations, 0 unconnected items and 0 schematic-parity issues. The layout images, 3D view, project ZIP and Gerber ZIP on this page are the revision 3 files; the JLCDFM result below is for the revision 2 Gerbers.
 
-**Revision 4 (10 Dec 2026).** The off-board IMU is now an MPU-6050 (GY-521) module on the same J6/J5 pins (see the [BOM](../03-BOM/BOM.md#revision-4-changes-2026-12-10)). Only a schematic text note changed; the copper, Gerbers and DRC result are unchanged. On the built board the DRV8833 (U3) failed during bring-up, so an L298N module on J5 drives the motor until U3 is replaced.
+**Revision 4 (10 Dec 2026).** The off-board IMU is now an MPU-6050 (GY-521) module on the same J6/J5 pins (see the [BOM](../03-BOM/BOM.md#revision-4-changes-2026-12-10)). Only a schematic text note changed; the copper, Gerbers and DRC result are unchanged. On the built board the DRV8833 (U3) failed during bring-up, so an L298N module, wired to the debug-LED nets (RD2/RD3), drives the motor until U3 is replaced.
 
 ## Resources
 

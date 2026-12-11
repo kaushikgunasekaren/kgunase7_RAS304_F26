@@ -27,7 +27,7 @@ My board, **Driver Nano 3**, is the spoke on hub connector 3. In the team's arm 
 
 ### My Contribution
 
-* Linear actuator control: DRV8833 H-bridge with current limit, MCP601 current-sense amplifier, and closed-loop position from rotary potentiometer P-3. The DRV8833 on my built board failed during bring-up, so an L298N module on header J5 drives the motor until it is replaced.
+* Linear actuator control: DRV8833 H-bridge with current limit, MCP601 current-sense amplifier, and closed-loop position from rotary potentiometer P-3. The DRV8833 on my built board failed during bring-up, so an L298N module, wired to the debug-LED nets RD2/RD3, drives the motor until it is replaced.
 * Motion sensing: off-board MPU-6050 (GY-521) module on I2C for acceleration and jerk data (revision 4; it replaced the ADXL345 module, and the on-board ADXL343 footprint is not fitted from revision 2).
 * Board power: 9 V input with fuse and reverse-polarity protection, a 6 V motor rail and a 5 V logic rail.
 * UART link to the hub over the class-standard 8-pin ribbon cable: the hub's potentiometer value moves my motor, and my IMU data goes back to the hub ([firmware](07-Microcontroller-Code/Microcontroller-Code.md)).

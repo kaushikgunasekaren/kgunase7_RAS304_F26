@@ -35,7 +35,7 @@ This schematic is my individual subsystem board, drawn in KiCad 10. It follows m
 ## Revision 4 (10 Dec 2026)
 
 * **IMU module changed to the MPU-6050 (GY-521).** Only the two IMU text notes on the schematic changed: SDA = RC0 (J6-11), SCL = RC1 (J6-10), VCC = 3V3 (J6-12), GND = J6-13, INT = RB2 (J5-2, optional); AD0, XDA and XCL are left open (I2C address 0x68). No nets, parts or footprints changed, so the PCB is unchanged.
-* **Motor driver on the built board.** The DRV8833 (U3) failed during bring-up (its internal VINT and charge-pump rails were dead). Until a new one is fitted, an L298N module on header J5 (IN1 = RA3 on J5-3, IN2 = RA4 on J5-4) drives the motor. The schematic still shows U3, because a replacement part goes in the same place.
+* **Motor driver on the built board.** The DRV8833 (U3) failed during bring-up (its internal VINT and charge-pump rails were dead). Until a new one is fitted, an L298N module drives the motor: IN1 on RD2 and IN2 on RD3, taken from the Nano-side leads of R2 and R3 (RA3/RA4 on J5 gave no output on this board), power from +6 V (TP13) with JP2 removed. This is a bench wiring, not a schematic change. The schematic still shows U3, because a replacement part goes in the same place.
 * **Checks after the edit:** ERC 0 errors and 1 warning (the same BISEN / PWR_FLAG warning as before).
 
 ## Revision 3, as built (8 Dec 2026)

@@ -20,7 +20,7 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)
 ## What the code does
 
 * **MCU:** PIC18F57Q43 Curiosity Nano, XC8, HFINTOSC at 64 MHz. The Nano's target voltage is set to 3.3 V.
-* **Motor-2:** N20 6 V gearmotor. The on-board DRV8833 (U3) failed during bring-up, so the default build drives an **L298N module on J5** (IN1 = RA3 on J5-3, IN2 = RA4 on J5-4, 20 kHz PWM1). Setting `EXT_DRIVER_ON_J5` to 0 switches back to the DRV8833 (AIN1 = RC2, AIN2 = RD0 on PWM1, nSLEEP = RD1, nFAULT = RB1) once U3 is replaced.
+* **Motor-2:** N20 6 V gearmotor. The on-board DRV8833 (U3) failed during bring-up, so the default build drives an **L298N module** with plain on/off signals: IN1 = RD2 and IN2 = RD3, taken from the Nano-side leads of R2 and R3 (the red and yellow LED nets). RA3/RA4 on header J5 gave no output on my board, so they are not used. The L298N is powered from the +6 V rail (TP13) with JP2 removed, its logic from +5 V (TP2), with its 5V-EN jumper off. Setting `EXT_DRIVER_ON_J5`, `BENCH_GPIO_ONLY` and `BENCH_DIR_ON_LEDS` to 0 switches back to the DRV8833 (AIN1 = RC2, AIN2 = RD0 on PWM1, nSLEEP = RD1, nFAULT = RB1) once U3 is replaced.
 * **Position:** rotary pot P-3 read on RA1 (ADC). Motor current (0.33 Ω sense resistor, MCP601 gain 11) is read on RA0 (ADC).
 * **IMU:** MPU-6050 (GY-521 module) over I²C on RC0 = SDA (J6-11) and RC1 = SCL (J6-10), address 0x68, powered from +3V3 (J6-12) and GND (J6-13). Its INT pin can go to RB2 (J5-2), but the default build polls the sensor every 5 ms instead.
 * **Hub link:** UART1 (RX = RC7 on J2-1, TX = RC6 on J2-2, **9600 8N1**) on the 8-pin team ribbon J2. Pin 8 of J2 is GND.
@@ -35,8 +35,8 @@ flowchart LR
     A["Main Nano<br/>(Preston)"] -- "J2-1: 1 raw byte, 0-255<br/>9600 8N1" --> B["Driver Nano 3<br/>UART1 RX (RC7)"]
     B --> C["Map byte to<br/>target angle"]
     C --> D["P control with ramp<br/>pot P-3 feedback (RA1)"]
-    D --> E["Motor driver<br/>N20 motor"]
-    D -- "stall / pot fault" --> F["Stop motor<br/>RD3 LED on"]
+    D --> E["L298N (IN1 = RD2, IN2 = RD3)<br/>N20 motor"]
+    D -- "pot fault (stall with DRV8833)" --> F["Stop motor"]
     G["MPU-6050 IMU (GY-521)<br/>I2C, 200 Hz"] --> H["Jerk and acceleration"]
     H -- "J2-2: I,ax,ay,az,jerk,ok<br/>20 Hz" --> A
 ```
@@ -71,12 +71,14 @@ Example: `I,12,-35,1004,2340,1`. A line is about 28 characters, so 20 Hz uses ab
 
 | Indicator | Meaning |
 |---|---|
-| Red LED (RD2) | Flashes on every byte received from the main Nano |
-| Yellow LED (RD3) steady | Motor fault latched (stall, driver fault or pot out of range) |
-| Yellow LED (RD3) slow blink | IMU not detected |
+| Red LED (RD2) | Motor driving forward (it shares the net with L298N IN1) |
+| Yellow LED (RD3) | Motor driving in reverse (L298N IN2) |
+| `imu_ok` field in the `I,...` line | 0 = IMU not detected |
+
+With the DRV8833 build (`BENCH_DIR_ON_LEDS` = 0) the LEDs instead show: red flash on every received byte, yellow steady for a latched motor fault and slow blink for a missing IMU.
 | SW1 (RD5) | Clears a latched motor fault |
 
-A stall also clears itself when a new byte arrives at least 2 s after the stall. With the L298N the motor current does not pass the board's sense resistor, so the stall check cannot trip; the pot-range check still stops the motor.
+A stall also clears itself when a new byte arrives at least 2 s after the stall. With the L298N the motor current does not pass the board's sense resistor, so the stall check is turned off in that build; the pot-range check still stops the motor. On/off drive coasts further than PWM, so the L298N build counts ±3° as on target (±1.5° with PWM).
 
 ### Build settings
 
@@ -87,8 +89,9 @@ A stall also clears itself when a new byte arrives at least 2 s after the stall.
 | `RX_RAW_BYTE` | 1 | Raw byte protocol above (0 = the ASCII commands below) |
 | `RAW_IS_DEGREES` | 0 | Byte spans the usable range |
 | `COMM_TIMEOUT_MS` | 0 | Hold the last target; no comm-loss stop |
-| `EXT_DRIVER_ON_J5` | 1 | L298N on J5 with PWM on RA3/RA4 (0 = on-board DRV8833 once U3 is replaced) |
-| `BENCH_GPIO_ONLY` | 0 | 1 = drive the L298N inputs fully on/off instead of PWM (fallback if the PWM outputs do not drive it) |
+| `EXT_DRIVER_ON_J5` | 1 | External L298N instead of U3 (0 = on-board DRV8833 once U3 is replaced) |
+| `BENCH_GPIO_ONLY` | 1 | Plain on/off drive, no PWM |
+| `BENCH_DIR_ON_LEDS` | 1 | IN1 = RD2, IN2 = RD3 (the LED nets); the LEDs show direction |
 | `IMU_USE_INT_PIN` | 0 | Poll the MPU-6050 every 5 ms (1 = wait for its latched INT on RB2) |
 
 ### IMU wiring (GY-521)
@@ -106,9 +109,9 @@ The firmware wakes the MPU-6050, sets a 200 Hz sample rate with its ~94 Hz low-p
 
 ### Bring-up checklist
 
-1. Program the board from MPLAB X. At power-up the yellow LED blinks slowly until the IMU answers; it should stop within half a second.
+1. Program the board from MPLAB X. Watch the `imu_ok` field of the `I,...` lines in a terminal: it should read 1 within half a second.
 2. Calibrate pot P-3: build with `RX_RAW_BYTE` = 0, send `C` from a terminal (9600 8N1) at both ends of travel, and copy the raw readings into `POS_ADC_MIN` and `POS_ADC_MAX`. Then set `RX_RAW_BYTE` back to 1.
-3. Send single bytes (for example 0x00, 0x80, 0xFF) from a USB-serial adapter: the red LED flashes and the joint moves to the start, middle and end of its range. If it runs away from the target, set `MOTOR_DIR_INVERT` to 1.
+3. Send single bytes (for example 0x00, 0x80, 0xFF) from a USB-serial adapter: the joint moves to the start, middle and end of its range, with the red LED on while it drives forward and the yellow LED while it reverses. If it runs away from the target, set `MOTOR_DIR_INVERT` to 1.
 4. Check the `I,...` lines in the terminal: with the board lying flat, `az` reads about 1000 mg.
 5. Connect the ribbon cable to the main Nano and repeat with Preston's potentiometer.
 
