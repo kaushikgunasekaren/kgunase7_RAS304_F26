@@ -953,14 +953,69 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="What the code does">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#system-verification-build-current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System verification build (current)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="System verification build (current)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#uart-commands-hub-board" class="md-nav__link">
+  <a href="#main-nano-driver-nano-3-j2-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        UART commands (hub → board)
+        Main Nano → Driver Nano 3 (J2-1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#driver-nano-3-main-nano-j2-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Driver Nano 3 → Main Nano (J2-2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#indicators-and-debug-button" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indicators and debug button
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ascii-commands-rx_raw_byte-0-bench-and-calibration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ASCII commands (RX_RAW_BYTE = 0, bench and calibration)
       
     </span>
   </a>
@@ -973,10 +1028,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verification-build-bidirectional-motor-test" class="md-nav__link">
+  <a href="#subsystem-verification-build-bidirectional-motor-test" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verification build (bidirectional motor test)
+        Subsystem verification build (bidirectional motor test)
       
     </span>
   </a>
@@ -1132,14 +1187,69 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="What the code does">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#system-verification-build-current" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System verification build (current)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="System verification build (current)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#uart-commands-hub-board" class="md-nav__link">
+  <a href="#main-nano-driver-nano-3-j2-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        UART commands (hub → board)
+        Main Nano → Driver Nano 3 (J2-1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#driver-nano-3-main-nano-j2-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Driver Nano 3 → Main Nano (J2-2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#indicators-and-debug-button" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indicators and debug button
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ascii-commands-rx_raw_byte-0-bench-and-calibration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ASCII commands (RX_RAW_BYTE = 0, bench and calibration)
       
     </span>
   </a>
@@ -1152,10 +1262,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#verification-build-bidirectional-motor-test" class="md-nav__link">
+  <a href="#subsystem-verification-build-bidirectional-motor-test" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Verification build (bidirectional motor test)
+        Subsystem verification build (bidirectional motor test)
       
     </span>
   </a>
@@ -1271,10 +1381,126 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)<
 <li><strong>Motor-2:</strong> N20 6 V gearmotor driven by the DRV8833 (AIN1 = RC2, AIN2 = RD0 on PWM1, nSLEEP = RD1, nFAULT = RB1).</li>
 <li><strong>Position:</strong> rotary pot P-3 read on RA1 (ADC). Motor current (0.33 Ω sense resistor, MCP601 gain 11) is read on RA0 (ADC).</li>
 <li><strong>IMU:</strong> ADXL345 (GY-291) over I²C on RC0 = SDA and RC1 = SCL (address 0x53), with INT1 on RB2.</li>
-<li><strong>Hub link:</strong> UART1 (RX = RC7, TX = RC6, 115200 8N1) on the 8-pin team ribbon J2. Pin 8 of J2 is GND.</li>
-<li><strong>Software modules:</strong> TIME (Timer0 ms clock), UART/COMMS, MOTION (PWM, ADC and position control), SENSING (IMU) and the main loop.</li>
+<li><strong>Hub link:</strong> UART1 (RX = RC7 on J2-1, TX = RC6 on J2-2, <strong>9600 8N1</strong>) on the 8-pin team ribbon J2. Pin 8 of J2 is GND.</li>
+<li><strong>Software modules:</strong> TIME (Timer0 ms clock), UART/COMMS (interrupt-free receive ring and non-blocking transmit ring), MOTION (PWM, ADC and position control), SENSING (IMU) and the main loop.</li>
 </ul>
-<h3 id="uart-commands-hub-board">UART commands (hub → board)</h3>
+<h2 id="system-verification-build-current">System verification build (current)</h2>
+<p>For team System Verification, the main Nano (Preston) sends a target for my joint, my board moves the N20 to it using pot P-3 as feedback, and my board sends IMU data back to the main Nano.</p>
+<pre class="mermaid"><code>flowchart LR
+    A["Main Nano&lt;br/&gt;(Preston)"] -- "J2-1: 1 raw byte, 0-255&lt;br/&gt;9600 8N1" --&gt; B["Driver Nano 3&lt;br/&gt;UART1 RX (RC7)"]
+    B --&gt; C["Map byte to&lt;br/&gt;target angle"]
+    C --&gt; D["P control with ramp&lt;br/&gt;pot P-3 feedback (RA1)"]
+    D --&gt; E["Motor driver&lt;br/&gt;N20 motor"]
+    D -- "stall / pot fault" --&gt; F["Stop motor&lt;br/&gt;RD3 LED on"]
+    G["ADXL345 IMU&lt;br/&gt;I2C, 200 Hz"] --&gt; H["Jerk and acceleration"]
+    H -- "J2-2: I,ax,ay,az,jerk,ok&lt;br/&gt;20 Hz" --&gt; A</code></pre>
+<p><em>Figure: Driver Nano 3 data flow in the system verification build.</em></p>
+<h3 id="main-nano-driver-nano-3-j2-1">Main Nano → Driver Nano 3 (J2-1)</h3>
+<p>One raw byte per update, no framing, which matches the main Nano's <code>UART_Write((uint8_t)value)</code> code. The byte is the main Nano's potentiometer reading scaled to 0&ndash;255 (for example <code>ADC &gt;&gt; 4</code>), and my board maps it linearly onto the joint's usable range:</p>
+<p>target = (min angle + 5°) + byte × (usable span) / 255</p>
+<p>Only the newest byte is used when several arrive together. The board holds the last target until a new byte arrives, because the main Nano sends a value only when its input changes. Setting <code>RAW_IS_DEGREES</code> to 1 makes the byte an angle in whole degrees instead.</p>
+<h3 id="driver-nano-3-main-nano-j2-2">Driver Nano 3 → Main Nano (J2-2)</h3>
+<p>One ASCII line every 50 ms (20 Hz):</p>
+<div class="highlight"><pre><span></span><code>I,&lt;ax_mg&gt;,&lt;ay_mg&gt;,&lt;az_mg&gt;,&lt;peak_jerk_mgps&gt;,&lt;imu_ok&gt;\n
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ax</code>, <code>ay</code>, <code>az</code></td>
+<td>mg (1 mg = 9.81 mm/s²)</td>
+<td>Latest ADXL345 sample, full resolution (3.9 mg/LSB)</td>
+</tr>
+<tr>
+<td><code>peak_jerk</code></td>
+<td>mg/s</td>
+<td>Largest |Δa|/Δt since the previous line</td>
+</tr>
+<tr>
+<td><code>imu_ok</code></td>
+<td>0 / 1</td>
+<td>0 if the IMU did not answer on I²C (it is retried every 500 ms)</td>
+</tr>
+</tbody>
+</table>
+<p>Example: <code>I,12,-35,1004,2340,1</code>. A line is about 28 characters, so 20 Hz uses about 60 % of the 9600 baud link. Lines go through a transmit buffer, so sending never delays the 2 ms motor loop.</p>
+<h3 id="indicators-and-debug-button">Indicators and debug button</h3>
+<table>
+<thead>
+<tr>
+<th>Indicator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Red LED (RD2)</td>
+<td>Flashes on every byte received from the main Nano</td>
+</tr>
+<tr>
+<td>Yellow LED (RD3) steady</td>
+<td>Motor fault latched (stall, driver fault or pot out of range)</td>
+</tr>
+<tr>
+<td>Yellow LED (RD3) slow blink</td>
+<td>IMU not detected</td>
+</tr>
+<tr>
+<td>SW1 (RD5)</td>
+<td>Clears a latched motor fault</td>
+</tr>
+</tbody>
+</table>
+<p>A stall also clears itself when a new byte arrives at least 2 s after the stall.</p>
+<h3 id="build-settings">Build settings</h3>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BENCH_TEST</code></td>
+<td>0</td>
+<td>Full firmware</td>
+</tr>
+<tr>
+<td><code>UART_BAUD</code></td>
+<td>9600</td>
+<td>Must match the main Nano</td>
+</tr>
+<tr>
+<td><code>RX_RAW_BYTE</code></td>
+<td>1</td>
+<td>Raw byte protocol above (0 = the ASCII commands below)</td>
+</tr>
+<tr>
+<td><code>RAW_IS_DEGREES</code></td>
+<td>0</td>
+<td>Byte spans the usable range</td>
+</tr>
+<tr>
+<td><code>COMM_TIMEOUT_MS</code></td>
+<td>0</td>
+<td>Hold the last target; no comm-loss stop</td>
+</tr>
+<tr>
+<td><code>EXT_DRIVER_ON_J5</code></td>
+<td>0 / 1</td>
+<td>0 = on-board DRV8833 (U3); 1 = L298N on J5 with PWM on RA3/RA4 while U3 is out of service</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ascii-commands-rx_raw_byte-0-bench-and-calibration">ASCII commands (<code>RX_RAW_BYTE</code> = 0, bench and calibration)</h3>
 <table>
 <thead>
 <tr>
@@ -1305,12 +1531,12 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)<
 </tr>
 </tbody>
 </table>
-<p>The board answers each command with <code>OK</code> or <code>ERR,&lt;reason&gt;</code> and sends a status line
-<code>D,&lt;angle_x10&gt;,&lt;target_x10&gt;,&lt;state&gt;,&lt;motor_mA&gt;,&lt;peak_jerk&gt;,&lt;impulse&gt;,&lt;peak_mg&gt;,&lt;imu_ok&gt;</code> on a fixed period.
-If no valid command arrives within the comm-loss timeout (1 s by default), the driver is put to sleep until the next <code>M</code> command.</p>
-<h2 id="verification-build-bidirectional-motor-test">Verification build (bidirectional motor test)</h2>
+<p>In this mode the board answers each command with <code>OK</code> or <code>ERR,&lt;reason&gt;</code> and sends a status line
+<code>D,&lt;angle_x10&gt;,&lt;target_x10&gt;,&lt;state&gt;,&lt;motor_mA&gt;,&lt;peak_jerk&gt;,&lt;impulse&gt;,&lt;peak_mg&gt;,&lt;imu_ok&gt;</code> every 50 ms.
+The <code>C</code> command is used to calibrate pot P-3: its raw readings at both ends of travel go into <code>POS_ADC_MIN</code> and <code>POS_ADC_MAX</code>.</p>
+<h2 id="subsystem-verification-build-bidirectional-motor-test">Subsystem verification build (bidirectional motor test)</h2>
 <p>The test set for my subsystem is the <strong>bidirectional motor</strong>: run one direction, run the opposite direction, and change direction when a pin changes state (pushbutton SW1).</p>
-<p>The DRV8833 (U3) on my board failed during bring-up. Its internal VINT (pin 14) and charge-pump (VCP, pin 11) rails were dead, even though VM, nSLEEP and GND were correct. Until a new DRV8833PWPR is fitted, the motor test uses an L298N module as a bench stand-in. The packaged project is set to that bench build:</p>
+<p>The DRV8833 (U3) on my board failed during bring-up. Its internal VINT (pin 14) and charge-pump (VCP, pin 11) rails were dead, even though VM, nSLEEP and GND were correct. Until a new DRV8833PWPR is fitted, the motor test uses an L298N module as a bench stand-in. The subsystem verification used this bench build:</p>
 <table>
 <thead>
 <tr>
