@@ -14,7 +14,7 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)
 
 ## Overview
 
-This is the PCB layout of my [schematic](../04-Schematic/schematic.md), drawn in KiCad 10 and checked against the course rules (Peralta PCB mill specs and the RAS KiCad design-rule setup). It will be made by JLCPCB through the class order.
+This is the PCB layout of my [schematic](../04-Schematic/schematic.md), drawn in KiCad 10 and checked against the course rules (Peralta PCB mill specs and the RAS KiCad design-rule setup). It was made by JLCPCB through the class order; the as-received board is in Figures 5 and 6.
 
 * **Board:** 98.0 × 98.0 mm, 2 copper layers (0.5 oz), solder mask and silkscreen, four plated M3 mounting holes (tied to GND) in the corners.
 * **Identification:** "KG TEAM 102" in bold 4 mm text on the top silkscreen (in the open channel between the Curiosity Nano header rows, the largest clear area on the board), and copper labels "TOP KG T102" (F.Cu) and "BOTTOM KG T102" (B.Cu).
@@ -31,6 +31,12 @@ This is the PCB layout of my [schematic](../04-Schematic/schematic.md), drawn in
 
 ![Back layout: bottom copper, mask and silkscreen](PCB-Layout-Back-KG.png)
 **Figure 4:** Back layout (B.Cu, B.Mask, B.Silkscreen, board outline), shown mirrored as seen from the bottom.
+
+![Manufactured board, top side](PCB-Photo-Top-KG.jpg)
+**Figure 5:** The manufactured board (JLCPCB, revision 3 Gerbers), top side as received: the "KG TEAM 102" silkscreen in the channel between the Curiosity Nano header rows.
+
+![Manufactured board, bottom side](PCB-Photo-Bottom-KG.jpg)
+**Figure 6:** The manufactured board, bottom side, with the "BOTTOM KG T102" copper label at the top edge.
 
 **Revision 2 (23 Nov 2026).** After the BOM was redone for the team's arm sketch, U5 (ADXL343) is marked DNP and the IMU is an off-board ADXL345 module on the arm link, wired to J6 and J5 (see the [BOM](../03-BOM/BOM.md#revision-2-changes-2026-11-23)). The motor (J4) and pot (J7) changes use the same headers. No copper changed, so the Gerbers, DRC result and JLCDFM check below still apply; DRC was re-run after the edit and is still clean. The project ZIP below has the revision 2 files.
 
