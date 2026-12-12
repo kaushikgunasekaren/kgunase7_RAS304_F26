@@ -13,6 +13,16 @@ This page lists what I would change in a second revision of my board, PCB-4 (Dri
 
 *Figure: the version 1 schematic that the changes below refer to.*
 
+## The built board
+
+![The assembled board, component side](Built-Board-Top-KG.jpg)
+
+*Figure: the assembled board (revision 3 Gerbers) with the PIC18F57Q43 Curiosity Nano fitted, during bring-up and testing.*
+
+![The assembled board, solder side](Built-Board-Bottom-KG.jpg)
+
+*Figure: the solder side of the same board, hand-soldered.*
+
 ## Changes to the schematic and PCB
 
 1. **Fuse F1 footprint.** The Keystone 3517 fuse clips have only two pins in total, and on the board the D1-side pin landed in a hole that was not on the D1 net, so a jumper wire now bridges the fuse pad to the D1 net. Version 2 needs a footprint drawn from the clip's own datasheet (pin pitch and which pins are connected checked against the part), or a through-hole fuse holder or a PTC fuse with a standard two-pad footprint. This is the only fault on the board that needed a wire to fix, so it comes first.
