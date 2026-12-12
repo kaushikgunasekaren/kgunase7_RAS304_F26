@@ -32,7 +32,7 @@ For team System Verification, the main Nano (Preston) sends a joint angle for my
 
 ```mermaid
 flowchart LR
-    A["Main Nano (Preston)<br/>via Akshan's and Bexx's boards"] -- "J2-1: 1 byte = angle in degrees<br/>9600 8N1" --> B["Driver Nano 3<br/>UART1 RX (RC7)"]
+    A["Main Nano (Preston)<br/>via Akshan's and Bex's boards"] -- "J2-1: 1 byte = angle in degrees<br/>9600 8N1" --> B["Driver Nano 3<br/>UART1 RX (RC7)"]
     B --> C["Target angle<br/>(degrees)"]
     C --> D["Closed-loop control<br/>error = target - pot angle"]
     D --> E["L298N (IN1 = RD2, IN2 = RD3)<br/>N20 motor"]
@@ -51,7 +51,7 @@ flowchart LR
 
 The format and baud rate are the ones in the main Nano's code. It sends one raw byte per joint with `UARTn_Write((uint8_t)angle)`, with no framing, once each time a new set of angles is entered. The byte is the joint angle the main Nano gets from the IR remote (joint mode) or from its inverse kinematics (world-frame mode), in whole degrees (0&ndash;255), and my board turns the shaft until pot P-3 reads that angle.
 
-The signal reaches my J2 through the team's daisy chain: Preston's main Nano → Akshan's board (which also reads it) → Bexx's board (straight pass-through) → my board.
+The signal reaches my J2 through the team's daisy chain: Preston's main Nano → Akshan's board (which also reads it) → Bex's board (straight pass-through) → my board.
 
 * The target is clamped to the joint's usable range (5° inside each end, 5&ndash;265°) so the pot never runs into its end stops, and the motor drives until the pot reads within ±3° of the target. With `POS_SENSOR` = 0 the angle is instead estimated from drive time × `MOTOR_DEG_PER_S`, 0° is the power-up position and SW1 re-homes.
 * Only the newest byte is used when several arrive together, and the board holds the last target until a new byte arrives.
@@ -182,7 +182,7 @@ The `C` command is used to calibrate pot P-3: its raw readings at both ends of t
 * **Floating RX pin.** With the ribbon unplugged, RC7 floated and produced a stray byte that set a 5° target. Fixed in firmware: RC7's weak pull-up is on and bytes with a framing error are dropped.
 * **Intermittent RC7 contact.** After the USB cable had been replugged many times, the Nano was no longer fully seated in its sockets and the loopback failed or passed only in short bursts. Reseating the Nano fixed it.
 * **Noise bursts while the ribbon was moved.** Plugging or wiggling the ribbon produced about 0.7 s of junk bytes, and the motor followed the last one. The ribbon must be seated before the main Nano sends.
-* **Daisy chain.** At first the main Nano's bytes did not arrive when routed through the teammates' boards, while a direct ribbon worked. With the chain reseated (Preston → Akshan → Bexx → my board), the bytes arrived: a 60° command came through and the motor held at an estimated 61.4°.
+* **Daisy chain.** At first the main Nano's bytes did not arrive when routed through the teammates' boards, while a direct ribbon worked. With the chain reseated (Preston → Akshan → Bex → my board), the bytes arrived: a 60° command came through and the motor held at an estimated 61.4°.
 * **PPS output kept after a reset.** A test build's mapping of the UART output to RF0 survived the reset after programming, so the normal build now clears RF0's mapping explicitly.
 * **Motor speed.** The first estimate (650 °/s) was too high; measured and corrected to 433 °/s (above).
 
