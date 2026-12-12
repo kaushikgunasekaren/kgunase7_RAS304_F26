@@ -19,7 +19,7 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)
 
 ## What the code does
 
-* **MCU:** PIC18F57Q43 Curiosity Nano, XC8, HFINTOSC at 64 MHz. The Nano's target voltage is set to 3.3 V. The Nano's user LED0 (RF3) is on while the firmware runs.
+* **MCU:** PIC18F57Q43 Curiosity Nano, XC8, HFINTOSC at 64 MHz. The Nano's target voltage is set to 3.3 V.
 * **Motor-2:** N20 6 V gearmotor. The on-board DRV8833 (U3) failed during bring-up, so the default build drives an **L298N module** with plain on/off signals: IN1 = RD2 and IN2 = RD3, taken from the Nano-side leads of R2 and R3 (the red and yellow LED nets). RA3/RA4 on header J5 gave no output on my board, so they are not used. The L298N is powered from the +6 V rail (TP13) with JP2 removed, its logic from +5 V (TP2), with its 5V-EN jumper off. Setting `EXT_DRIVER_ON_J5`, `BENCH_GPIO_ONLY` and `BENCH_DIR_ON_LEDS` to 0 switches back to the DRV8833 (AIN1 = RC2, AIN2 = RD0 on PWM1, nSLEEP = RD1, nFAULT = RB1) once U3 is replaced.
 * **Position:** pot P-3 (WH148 B10K on J7, read on RA1) is connected but **not mechanically coupled to the motor**, so the default build (`POS_SENSOR` = 0) runs the motor **open loop**: it estimates the shaft angle from drive time × a measured speed (`MOTOR_DEG_PER_S` = 433 °/s). The pot's angle is only reported, as the last field of the IMU line (`POT_REPORT` = 1); it reads rail to rail (raw 0&ndash;4095 ≈ 0&ndash;270°). Setting `POS_SENSOR` to 1 switches to closed-loop control on P-3 once it is coupled to the joint. Motor current (0.33 Ω sense resistor, MCP601 gain 11) is read on RA0 (ADC).
 * **IMU:** MPU-6050 (GY-521 module) over I²C on RC0 = SDA (J6-11) and RC1 = SCL (J6-10), address 0x68, powered from +3V3 (J6-12) and GND (J6-13). Its INT pin can go to RB2 (J5-2), but the default build polls the sensor every 5 ms instead.
@@ -80,7 +80,6 @@ Example: `I,12,-35,1004,2340,1,149`. A line is about 32 characters, so 20 Hz use
 |---|---|
 | Red LED (RD2) | Motor driving forward (it shares the net with L298N IN1) |
 | Yellow LED (RD3) | Motor driving in reverse (L298N IN2) |
-| Nano LED0 (RF3) | On while the firmware runs |
 | `imu_ok` field in the `I,...` line | 0 = IMU not detected |
 | SW1 (RD5) | Re-homes the open-loop angle (shaft = 0°, motor stops) and clears a latched motor fault |
 
@@ -105,7 +104,7 @@ With the L298N the motor current does not pass the board's sense resistor, so th
 | `POT_REPORT` | 1 | Append the pot P-3 angle to the `I,...` line (0 = pot not read) |
 | `MOVE_TIMEOUT_MS` | 3000 | Closed loop only: stop with a stall fault if the target is not reached in time (the only stall protection with the L298N) |
 | `HUB_ON_CDC` | 0 | Test only: hub link on the Nano's USB virtual COM port (RF0/RF1), so a PC can play the main Nano |
-| `MONITOR_ON_CDC` | 0 | Test only: hub link stays on J2, and every received byte (`R,<byte>`, or `X,<byte>` for a framing error) plus a status line is copied to the USB port |
+| `MONITOR_ON_CDC` | 1 | Demo build (the one verified with the main Nano): hub link stays on J2, and every received byte (`R,<byte>`, or `X,<byte>` for a framing error) plus a status line `T,<angle_x10>,<target_x10>,<state>,<duty>` is copied to the Nano's USB port, so the link can be watched on a PC during the demo |
 | `IMU_USE_INT_PIN` | 0 | Poll the MPU-6050 every 5 ms (1 = wait for its latched INT on RB2) |
 
 ### IMU wiring (GY-521)
@@ -170,7 +169,7 @@ The `C` command is used to calibrate pot P-3: its raw readings at both ends of t
 | Test | Result |
 |---|---|
 | Angles entered on the main Nano's IR remote | Pass: clean bytes 10, 10, 20, 10 and 198 received, no framing errors |
-| Motor follows the hub | Pass: target 10.0°, motor stopped and held at an estimated 11.2° |
+| Motor follows the hub | Pass: target 10.0° held at an estimated 11.2°; later target 60.0° held at 61.4° |
 | Loopback TP7 → TP6 | Pass (after reseating the Nano): the board decoded its own output |
 | Loopback through J2 and the ribbon (pins 1 and 2 jumpered at the far end) | Pass: 457 of 462 bytes clean; the 5 garbled bytes came from making and breaking the jumper |
 
