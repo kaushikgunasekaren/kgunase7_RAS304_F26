@@ -1453,7 +1453,7 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)<
 <h2 id="system-verification-build-current">System verification build (current)</h2>
 <p>For team System Verification, the main Nano (Preston) sends a joint angle for my joint and my board turns the N20 to that angle in degrees. My board also sends its IMU data and pot angle on the return line; the main Nano's code does not read that line, so it goes onto an unused input.</p>
 <pre class="mermaid"><code>flowchart LR
-    A["Main Nano (Preston)&lt;br/&gt;via Akshan's and Bexx's boards"] -- "J2-1: 1 byte = angle in degrees&lt;br/&gt;9600 8N1" --&gt; B["Driver Nano 3&lt;br/&gt;UART1 RX (RC7)"]
+    A["Main Nano (Preston)&lt;br/&gt;via Akshan's and Bex's boards"] -- "J2-1: 1 byte = angle in degrees&lt;br/&gt;9600 8N1" --&gt; B["Driver Nano 3&lt;br/&gt;UART1 RX (RC7)"]
     B --&gt; C["Target angle&lt;br/&gt;(degrees)"]
     C --&gt; D["Closed-loop control&lt;br/&gt;error = target - pot angle"]
     D --&gt; E["L298N (IN1 = RD2, IN2 = RD3)&lt;br/&gt;N20 motor"]
@@ -1467,7 +1467,7 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)<
 <p><em>Figure: Driver Nano 3 data flow in the system verification build.</em></p>
 <h3 id="main-nano-driver-nano-3-j2-1">Main Nano → Driver Nano 3 (J2-1)</h3>
 <p>The format and baud rate are the ones in the main Nano's code. It sends one raw byte per joint with <code>UARTn_Write((uint8_t)angle)</code>, with no framing, once each time a new set of angles is entered. The byte is the joint angle the main Nano gets from the IR remote (joint mode) or from its inverse kinematics (world-frame mode), in whole degrees (0&ndash;255), and my board turns the shaft until pot P-3 reads that angle.</p>
-<p>The signal reaches my J2 through the team's daisy chain: Preston's main Nano → Akshan's board (which also reads it) → Bexx's board (straight pass-through) → my board.</p>
+<p>The signal reaches my J2 through the team's daisy chain: Preston's main Nano → Akshan's board (which also reads it) → Bex's board (straight pass-through) → my board.</p>
 <ul>
 <li>The target is clamped to the joint's usable range (5° inside each end, 5&ndash;265°) so the pot never runs into its end stops, and the motor drives until the pot reads within ±3° of the target. With <code>POS_SENSOR</code> = 0 the angle is instead estimated from drive time × <code>MOTOR_DEG_PER_S</code>, 0° is the power-up position and SW1 re-homes.</li>
 <li>Only the newest byte is used when several arrive together, and the board holds the last target until a new byte arrives.</li>
@@ -1805,7 +1805,7 @@ The <code>C</code> command is used to calibrate pot P-3: its raw readings at bot
 <li><strong>Floating RX pin.</strong> With the ribbon unplugged, RC7 floated and produced a stray byte that set a 5° target. Fixed in firmware: RC7's weak pull-up is on and bytes with a framing error are dropped.</li>
 <li><strong>Intermittent RC7 contact.</strong> After the USB cable had been replugged many times, the Nano was no longer fully seated in its sockets and the loopback failed or passed only in short bursts. Reseating the Nano fixed it.</li>
 <li><strong>Noise bursts while the ribbon was moved.</strong> Plugging or wiggling the ribbon produced about 0.7 s of junk bytes, and the motor followed the last one. The ribbon must be seated before the main Nano sends.</li>
-<li><strong>Daisy chain.</strong> At first the main Nano's bytes did not arrive when routed through the teammates' boards, while a direct ribbon worked. With the chain reseated (Preston → Akshan → Bexx → my board), the bytes arrived: a 60° command came through and the motor held at an estimated 61.4°.</li>
+<li><strong>Daisy chain.</strong> At first the main Nano's bytes did not arrive when routed through the teammates' boards, while a direct ribbon worked. With the chain reseated (Preston → Akshan → Bex → my board), the bytes arrived: a 60° command came through and the motor held at an estimated 61.4°.</li>
 <li><strong>PPS output kept after a reset.</strong> A test build's mapping of the UART output to RF0 survived the reset after programming, so the normal build now clears RF0's mapping explicitly.</li>
 <li><strong>Motor speed.</strong> The first estimate (650 °/s) was too high; measured and corrected to 433 °/s (above).</li>
 </ul>
