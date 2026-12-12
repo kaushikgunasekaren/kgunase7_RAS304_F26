@@ -21,7 +21,7 @@ Project: Team 102 Modular Spider Leg (my board is the spoke on hub connector 3)
 
 * **MCU:** PIC18F57Q43 Curiosity Nano, XC8, HFINTOSC at 64 MHz. The Nano's target voltage is set to 3.3 V.
 * **Motor-2:** N20 6 V gearmotor. The on-board DRV8833 (U3) failed during bring-up, so the default build drives an **L298N module** with plain on/off signals: IN1 = RD2 and IN2 = RD3, taken from the Nano-side leads of R2 and R3 (the red and yellow LED nets). RA3/RA4 on header J5 gave no output on my board, so they are not used. The L298N is powered from the +6 V rail (TP13) with JP2 removed, its logic from +5 V (TP2), with its 5V-EN jumper off. Setting `EXT_DRIVER_ON_J5`, `BENCH_GPIO_ONLY` and `BENCH_DIR_ON_LEDS` to 0 switches back to the DRV8833 (AIN1 = RC2, AIN2 = RD0 on PWM1, nSLEEP = RD1, nFAULT = RB1) once U3 is replaced.
-* **Position:** pot P-3 (WH148 B10K on J7, read on RA1) is connected but **not mechanically coupled to the motor**, so the default build (`POS_SENSOR` = 0) runs the motor **open loop**: it estimates the shaft angle from drive time × a measured speed (`MOTOR_DEG_PER_S` = 433 °/s). The pot's angle is only reported, as the last field of the IMU line (`POT_REPORT` = 1); it reads rail to rail (raw 0&ndash;4095 ≈ 0&ndash;270°). Setting `POS_SENSOR` to 1 switches to closed-loop control on P-3 once it is coupled to the joint. Motor current (0.33 Ω sense resistor, MCP601 gain 11) is read on RA0 (ADC).
+* **Position:** pot P-3 (WH148 B10K on J7, read on RA1) is **coupled to the motor**, so the build runs **closed loop** (`POS_SENSOR` = 1): the motor drives until the pot reads the commanded angle. The pot reads rail to rail (raw 0&ndash;4095 ≈ 0&ndash;270°), and its angle is also sent as the last field of the IMU line (`POT_REPORT` = 1). Setting `POS_SENSOR` to 0 falls back to an open-loop estimate (drive time × a measured 433 °/s, `MOTOR_DEG_PER_S`). Motor current (0.33 Ω sense resistor, MCP601 gain 11) is read on RA0 (ADC).
 * **IMU:** MPU-6050 (GY-521 module) over I²C on RC0 = SDA (J6-11) and RC1 = SCL (J6-10), address 0x68, powered from +3V3 (J6-12) and GND (J6-13). Its INT pin can go to RB2 (J5-2), but the default build polls the sensor every 5 ms instead.
 * **Hub link:** UART1 (RX = RC7 on J2-1, TX = RC6 on J2-2, **9600 8N1**) on the 8-pin team ribbon J2. Pin 8 of J2 is GND. RC7 has its weak pull-up on, so an unplugged ribbon idles high instead of floating, and bytes with a framing error are dropped.
 * **Software modules:** TIME (Timer0 ms clock), UART/COMMS (interrupt-free receive ring and non-blocking transmit ring), MOTION (PWM, ADC and position control), SENSING (IMU) and the main loop.
@@ -32,14 +32,16 @@ For team System Verification, the main Nano (Preston) sends a joint angle for my
 
 ```mermaid
 flowchart LR
-    A["Main Nano<br/>(Preston)"] -- "J2-1: 1 byte = angle in degrees<br/>9600 8N1" --> B["Driver Nano 3<br/>UART1 RX (RC7)"]
+    A["Main Nano (Preston)<br/>via Akshan's and Bexx's boards"] -- "J2-1: 1 byte = angle in degrees<br/>9600 8N1" --> B["Driver Nano 3<br/>UART1 RX (RC7)"]
     B --> C["Target angle<br/>(degrees)"]
-    C --> D["Open-loop position estimate<br/>drive time x MOTOR_DEG_PER_S"]
+    C --> D["Closed-loop control<br/>error = target - pot angle"]
     D --> E["L298N (IN1 = RD2, IN2 = RD3)<br/>N20 motor"]
-    D -- "estimate within 1.5 deg" --> F["Stop and hold"]
-    S["SW1 (RD5)"] -- "re-home: shaft = 0 deg" --> D
+    E -- "shaft turns pot" --> P
+    P -- "angle, 0-4095 = 0-270 deg" --> D
+    D -- "pot within 3 deg" --> F["Stop and hold"]
+    S["SW1 (RD5)"] -- "clear fault" --> D
     G["MPU-6050 IMU (GY-521)<br/>I2C, 200 Hz"] --> H["Acceleration, jerk<br/>and pot angle"]
-    P["Pot P-3 (RA1)<br/>not coupled to motor"] --> H
+    P["Pot P-3 (RA1)<br/>coupled to motor"] --> H
     H -- "J2-2: I,ax,ay,az,jerk,ok,pot<br/>20 Hz (not read by the main Nano)" --> A
 ```
 
@@ -47,9 +49,11 @@ flowchart LR
 
 ### Main Nano → Driver Nano 3 (J2-1)
 
-The format and baud rate are the ones in the main Nano's code. It sends one raw byte per joint with `UARTn_Write((uint8_t)angle)`, with no framing, once each time a new set of angles is entered. The byte is the joint angle the main Nano gets from the IR remote (joint mode) or from its inverse kinematics (world-frame mode), in whole degrees (0&ndash;255), and my board turns the shaft to that angle. 0° is the shaft position at power-up, or when SW1 was last pressed.
+The format and baud rate are the ones in the main Nano's code. It sends one raw byte per joint with `UARTn_Write((uint8_t)angle)`, with no framing, once each time a new set of angles is entered. The byte is the joint angle the main Nano gets from the IR remote (joint mode) or from its inverse kinematics (world-frame mode), in whole degrees (0&ndash;255), and my board turns the shaft until pot P-3 reads that angle.
 
-* Without position feedback the angle is an estimate: the board drives full on toward the target and stops when drive time × `MOTOR_DEG_PER_S` reaches it. Small errors add up over many moves, so press SW1 with the shaft at its zero mark to re-home. With `POS_SENSOR` = 1 (pot coupled) the target is clamped to the joint's usable range (5° inside each end) and held by closed-loop control.
+The signal reaches my J2 through the team's daisy chain: Preston's main Nano → Akshan's board (which also reads it) → Bexx's board (straight pass-through) → my board.
+
+* The target is clamped to the joint's usable range (5° inside each end, 5&ndash;265°) so the pot never runs into its end stops, and the motor drives until the pot reads within ±3° of the target. With `POS_SENSOR` = 0 the angle is instead estimated from drive time × `MOTOR_DEG_PER_S`, 0° is the power-up position and SW1 re-homes.
 * Only the newest byte is used when several arrive together, and the board holds the last target until a new byte arrives.
 * A negative angle on the main Nano does not survive the `(uint8_t)` cast, so it arrives as a large value (−10 arrives as 246) and the motor turns there.
 * The main Nano's code writes joint 1 to UART1, joint 2 to UART2 and joint 3 to UART3, so my angle must be entered in the position of the joint whose UART drives my ribbon. The link was verified on 11 Dec 2026 with a direct ribbon (see [Test results](#test-results-11-dec-2026)).
@@ -81,11 +85,11 @@ Example: `I,12,-35,1004,2340,1,149`. A line is about 32 characters, so 20 Hz use
 | Red LED (RD2) | Motor driving forward (it shares the net with L298N IN1) |
 | Yellow LED (RD3) | Motor driving in reverse (L298N IN2) |
 | `imu_ok` field in the `I,...` line | 0 = IMU not detected |
-| SW1 (RD5) | Re-homes the open-loop angle (shaft = 0°, motor stops) and clears a latched motor fault |
+| SW1 (RD5) | Clears a latched motor fault (in the open-loop build it also re-homes the angle to 0°) |
 
 With the DRV8833 build (`BENCH_DIR_ON_LEDS` = 0) the LEDs instead show: red flash on every received byte, yellow steady for a latched motor fault and slow blink for a missing IMU.
 
-With the L298N the motor current does not pass the board's sense resistor, so the stall check is turned off. In the open-loop build the motor stops when the estimate is within ±1.5° of the target (`OPEN_TOL_MDEG`); `OPEN_COAST_MDEG` can stop it a little early to allow for coasting. With the pot fitted (`POS_SENSOR` = 1), a pot reading outside its normal range stops the motor, a stall clears itself when a new byte arrives at least 2 s later, and the L298N build counts ±3° as on target (±1.5° with PWM).
+With the L298N the motor current does not pass the board's sense resistor, so the stall check is turned off. In its place, a move that has not reached the target within 3 s (`MOVE_TIMEOUT_MS`) stops the motor with a stall fault; this also catches a motor wired to turn the pot the wrong way. A pot reading at either rail (a broken wiper or wire) stops the motor with a pot fault. A stall clears itself when a new byte arrives at least 2 s later. The L298N build counts ±3° as on target (±1.5° with PWM). In the open-loop build the motor stops when the estimate is within ±1.5° (`OPEN_TOL_MDEG`).
 
 ### Build settings
 
@@ -99,8 +103,8 @@ With the L298N the motor current does not pass the board's sense resistor, so th
 | `EXT_DRIVER_ON_J5` | 1 | External L298N instead of U3 (0 = on-board DRV8833 once U3 is replaced) |
 | `BENCH_GPIO_ONLY` | 1 | Plain on/off drive, no PWM |
 | `BENCH_DIR_ON_LEDS` | 1 | IN1 = RD2, IN2 = RD3 (the LED nets); the LEDs show direction |
-| `POS_SENSOR` | 0 | No pot: open-loop angle estimate (1 = closed loop on pot P-3) |
-| `MOTOR_DEG_PER_S` | 433 | Shaft speed used for the estimate (measured, see Test results) |
+| `POS_SENSOR` | 1 | Closed loop on pot P-3 (0 = open-loop estimate) |
+| `MOTOR_DEG_PER_S` | 433 | Open-loop build only: shaft speed used for the estimate (measured, see Test results) |
 | `POT_REPORT` | 1 | Append the pot P-3 angle to the `I,...` line (0 = pot not read) |
 | `MOVE_TIMEOUT_MS` | 3000 | Closed loop only: stop with a stall fault if the target is not reached in time (the only stall protection with the L298N) |
 | `HUB_ON_CDC` | 0 | Test only: hub link on the Nano's USB virtual COM port (RF0/RF1), so a PC can play the main Nano |
@@ -123,7 +127,7 @@ The firmware wakes the MPU-6050, sets a 200 Hz sample rate with its ~94 Hz low-p
 ### Bring-up checklist
 
 1. Program the board from MPLAB X. Watch the `imu_ok` field of the `I,...` lines in a terminal: it should read 1 within half a second.
-2. Calibrate the speed: press SW1 to home and command 90°. New value = old value × (angle actually turned ÷ 90). (With the pot coupled instead: build with `RX_RAW_BYTE` = 0, send `C` at both ends of travel and copy the raw readings into `POS_ADC_MIN` and `POS_ADC_MAX`.)
+2. Check the direction: send a larger angle and watch the pot field rise while the red (forward) LED is on. If it falls, set `MOTOR_DIR_INVERT` to 1. If the pot's ends do not read 0 and 4095, build with `RX_RAW_BYTE` = 0, send `C` at both ends of travel and copy the raw readings into `POS_ADC_MIN` and `POS_ADC_MAX`. (Open-loop build: command 90° and set `MOTOR_DEG_PER_S` = old value × angle turned ÷ 90.)
 3. Send single bytes from a USB-serial adapter, or from the PC through the Nano's own USB port with a `HUB_ON_CDC` build (for example 0x0A, 0x5A, 0xB4 for 10°, 90° and 180°): the shaft turns to each angle, with the red LED on while it drives forward and the yellow LED while it reverses. If it turns the wrong way, set `MOTOR_DIR_INVERT` to 1.
 4. Check the `I,...` lines in the terminal: with the board lying flat, `az` reads about 1000 mg.
 5. If no bytes arrive, check the receive path with a loopback: jumper TP7 to TP6 (or ribbon pins 1 and 2 at the far end of the cable) with the motor disconnected; a `MONITOR_ON_CDC` build then shows the board's own text coming back.
@@ -178,11 +182,11 @@ The `C` command is used to calibrate pot P-3: its raw readings at both ends of t
 * **Floating RX pin.** With the ribbon unplugged, RC7 floated and produced a stray byte that set a 5° target. Fixed in firmware: RC7's weak pull-up is on and bytes with a framing error are dropped.
 * **Intermittent RC7 contact.** After the USB cable had been replugged many times, the Nano was no longer fully seated in its sockets and the loopback failed or passed only in short bursts. Reseating the Nano fixed it.
 * **Noise bursts while the ribbon was moved.** Plugging or wiggling the ribbon produced about 0.7 s of junk bytes, and the motor followed the last one. The ribbon must be seated before the main Nano sends.
-* **Pass-through board.** Routed through a teammate's board, the main Nano's bytes did not arrive; the verification used a direct ribbon.
+* **Daisy chain.** At first the main Nano's bytes did not arrive when routed through the teammates' boards, while a direct ribbon worked. With the chain reseated (Preston → Akshan → Bexx → my board), the bytes arrived: a 60° command came through and the motor held at an estimated 61.4°.
 * **PPS output kept after a reset.** A test build's mapping of the UART output to RF0 survived the reset after programming, so the normal build now clears RF0's mapping explicitly.
 * **Motor speed.** The first estimate (650 °/s) was too high; measured and corrected to 433 °/s (above).
 
-Still to check: the physical turn for a 90° command with the new speed value, and the full sequence again once U3 is replaced and the pot is coupled to the joint.
+**Closed loop on P-3 (pot coupled to the motor):** the firmware is built but has not yet been run on the board. Still to check: the motor turns the pot in the right direction, it stops within ±3° of a commanded angle, and the full sequence again once U3 is replaced.
 
 ## Subsystem verification build (bidirectional motor test)
 
